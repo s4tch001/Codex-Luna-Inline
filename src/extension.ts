@@ -29,7 +29,7 @@ function registerCommand(
 
 function renderStatusBar(statusBar: vscode.StatusBarItem, state: UiState): void {
   let enabled = false;
-  let modelName = "GPT-6 Luna";
+  let modelName = "GPT-5.6 Luna";
   try {
     const configuration = readConfiguration();
     enabled = configuration.enabled;

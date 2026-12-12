@@ -48,7 +48,7 @@ export function readConfiguration(): ExtensionConfiguration {
   return {
     enabled: configuration.get<boolean>("enabled", true),
     codexPath: asCliExecutable(configuration.get<string>("codexPath", "codex")),
-    model: asModelId(configuration.get<string>("model", "gpt-6-luna")),
+    model: asModelId(configuration.get<string>("model", "gpt-5.6-luna")),
     reasoningEffort,
     debounceMs: numberSetting(configuration, "debounceMs", 250, 100, 5_000),
     timeoutMs: numberSetting(configuration, "timeoutMs", 20_000, 5_000, 120_000),

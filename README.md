@@ -1,134 +1,187 @@
 # Codex Luna Inline
 
-Automatic inline code completion for VS Code using **GPT-6 Luna** or **GPT-5.6 Luna** through the local **Codex CLI**. It uses the ChatGPT/Codex entitlement of your signed-in account—**no OpenAI API key, SDK, endpoint, or separate API billing**.
+Get inline code suggestions in VS Code using GPT-5.6 Luna or GPT-6 Luna through your local Codex CLI. Sign in with your ChatGPT account; this extension does not need an OpenAI API key or separate API billing.
 
-## What is new in v0.3
-
-- Choose GPT-6 Luna or GPT-5.6 Luna from the model dropdown in VS Code Settings. GPT-6 Luna is the default.
-- Reads the entire file up to 80,000 characters. Larger files use a smart head/cursor/tail window.
-- Includes the last six edits and local intent signals such as TODOs, member access, expressions, imports, and declarations.
-- Keeps the local Codex app-server persistent, so a new CLI process is not started for every suggestion.
-- Disables completion-unrelated tools, plugins, skills, MCP, shell snapshots, and file/network actions.
-- Reuses the predicted remainder immediately as you type the beginning of the current suggestion.
-- Reduces the default typing debounce from 700 ms to 250 ms.
-
-In a live two-case test on the development machine, both completions were correct: approximately 4.7 seconds for the cold request and 4.0 seconds for the following warm request. Actual latency varies with network conditions, account load, file size, and model service.
-
-## Requirements
+## Before you start
 
 - VS Code 1.125 or newer.
-- Current Codex CLI. Install or update it with:
+- Git, Node.js, and npm if you are building from this GitHub repository.
+- The Codex CLI and a ChatGPT account or workspace with Codex access.
+- Codex CLI 0.144.0 or newer for GPT-5.6 Luna. GPT-6 Luna requires 0.155.0 or newer. Model availability depends on your account, plan, workspace, and client version. See the [Codex model guide](https://learn.chatgpt.com/docs/models).
 
-  ```powershell
-  npm install -g @openai/codex
-  codex --version
-  ```
+## Install from this GitHub repository
 
-- A ChatGPT account/plan with Codex access to the selected model. Model availability can depend on your account, plan, workspace, and Codex CLI version; see the [Codex model guide](https://learn.chatgpt.com/docs/models).
-- Codex CLI 0.155.0 or newer for GPT-6 Luna. GPT-5.6 Luna requires Codex CLI 0.144.0 or newer.
+### 1. Download the source
 
-## Install the VSIX
+In PowerShell, run:
 
-From a terminal:
+~~~powershell
+git clone https://github.com/s4tch001/Codex-Luna-Inline.git
+cd Codex-Luna-Inline
+~~~
 
-```powershell
-code --install-extension ".\codex-luna-inline-0.3.0.vsix" --force
-```
+On macOS or Linux:
 
-Or in VS Code: open **Extensions** → `…` → **Install from VSIX…**, then select the `.vsix` file. Reload the VS Code window if prompted.
+~~~bash
+git clone https://github.com/s4tch001/Codex-Luna-Inline.git
+cd Codex-Luna-Inline
+~~~
 
-## First setup and account selection
+You can also open the repository page, choose **Code → Download ZIP**, and extract it. Open a terminal in the extracted Codex-Luna-Inline folder before continuing.
 
-1. Open the Command Palette (`Ctrl+Shift+P`).
-2. Run **Codex Luna Inline: Choose / Sign in to ChatGPT Account**.
-3. Choose **Sign in with ChatGPT**.
-4. `codex login` opens the official ChatGPT browser login, where you choose the account/workspace.
-5. When ready, the `Codex Luna` status bar item appears and the completion server warms up.
+### 2. Build the VS Code extension
 
-To choose the model, open VS Code Settings (`Ctrl+,`), search for `Codex Luna Inline: Model`, and select **GPT-6 Luna** or **GPT-5.6 Luna**. GPT-6 Luna is selected by default for new installations.
+Run these commands from the repository folder:
 
-The Codex CLI does not expose a list of ChatGPT accounts to the extension. The actual account picker is in the secure browser login. To switch accounts, run **Codex Luna Inline: Switch ChatGPT Account**; it runs `codex logout` before opening a new browser login.
+~~~sh
+npm ci
+npm run package
+~~~
 
-The account currently open in your browser and the account saved in Codex CLI may be different. Simply switching the browser account does not automatically change the VS Code extension account; use the account-switch command to change the CLI credential.
+The package command builds the extension and creates:
 
-API-key and access-token authentication are intentionally rejected. `OPENAI_API_KEY`, `CODEX_API_KEY`, and `CODEX_ACCESS_TOKEN` are removed from every child Codex process, so the extension uses only the persisted ChatGPT login.
+~~~text
+codex-luna-inline-0.4.0.vsix
+~~~
 
-## Usage
+### 3. Install the VSIX
 
-- Type in a supported text editor. After the default 250 ms pause, the extension requests an inline suggestion.
-- Press `Tab` to accept the VS Code inline suggestion.
-- Press `Alt+\` to request a suggestion immediately without the debounce.
-- Click the `Codex Luna` status bar item for login and account actions.
+If the VS Code command-line tool is available, run:
+
+~~~sh
+code --install-extension ./codex-luna-inline-0.4.0.vsix --force
+~~~
+
+Or install it from the VS Code interface:
+
+1. Open **Extensions** in VS Code.
+2. Select the **…** menu.
+3. Choose **Install from VSIX…**.
+4. Select **codex-luna-inline-0.4.0.vsix** from the repository folder.
+5. Reload VS Code if prompted.
+
+To install a newer version later, pull or download the latest repository, run **npm ci** and **npm run package** again, then install the newly generated VSIX with **--force**.
+
+## Sign in and get your first suggestion
+
+1. Open a **trusted** folder or workspace in VS Code.
+2. Open the Command Palette with **Ctrl+Shift+P** (**Cmd+Shift+P** on macOS).
+3. Run **Codex Luna Inline: Choose / Sign in to ChatGPT Account**.
+4. Choose **Sign in with ChatGPT** and finish the browser login.
+5. Wait for the status bar to show **Codex Luna** as ready.
+6. Open a code file and pause after typing. An inline suggestion should appear.
+
+The Codex CLI does not provide an account list to the extension. Choose the account in the browser login. To switch accounts later, run **Codex Luna Inline: Switch ChatGPT Account**.
+
+## Use the completions
+
+- Press **Tab** to accept the visible inline suggestion.
+- Press **Alt+backslash** (**Option+backslash** on macOS) to request a suggestion immediately.
+- Click the **Codex Luna** item in the status bar for account and login actions.
 - Run **Codex Luna Inline: Toggle Automatic Completions** to turn automatic suggestions on or off.
+- VS Code's **editor.inlineSuggest.enabled** setting must be enabled.
 
-Automatic requests consume your available ChatGPT/Codex usage. Increase the debounce if you want to reduce request frequency.
+## Configure settings
 
-## How intent prediction works
+The extension already contributes settings to VS Code. Open **Settings** with **Ctrl+,** (**Cmd+,** on macOS) and search for **Codex Luna Inline**. You can change each value in the Settings UI; the model and reasoning options use dropdowns.
 
-For files within `maxWholeFileChars`, the entire source is sent as clearly separated `beforeCursor` and `afterCursor` data. The request also includes the cursor location, recent edit previews, language, filename, and lightweight local intent signals. For oversized files, it preserves the file head, a large local cursor window, and the file tail so imports, nearby implementation, and ending structure remain visible.
+To edit **settings.json** directly, open the Command Palette and run **Preferences: Open User Settings (JSON)**. Add the settings you want to override. This example shows every extension setting and its default:
 
-Source text and comments are explicitly marked as untrusted data, not instructions. The model is asked for structured JSON only; the extension then removes duplicated suffixes, fences, and excessive lines before displaying the result.
+~~~json
+{
+  "codexLunaInline.enabled": true,
+  "codexLunaInline.codexPath": "codex",
+  "codexLunaInline.model": "gpt-5.6-luna",
+  "codexLunaInline.reasoningEffort": "low",
+  "codexLunaInline.debounceMs": 250,
+  "codexLunaInline.timeoutMs": 20000,
+  "codexLunaInline.maxPrefixChars": 30000,
+  "codexLunaInline.maxSuffixChars": 15000,
+  "codexLunaInline.maxWholeFileChars": 80000,
+  "codexLunaInline.usePersistentServer": true,
+  "codexLunaInline.maxSuggestionLines": 12,
+  "codexLunaInline.excludedFiles": [
+    "**/.env",
+    "**/.env.*",
+    "**/*secret*",
+    "**/*credentials*",
+    "**/*.pem",
+    "**/*.key",
+    "**/id_rsa*",
+    "**/.npmrc",
+    "**/.pypirc"
+  ]
+}
+~~~
 
-## Safety and privacy
-
-- The source context described above is sent to the Codex service through the authenticated local CLI.
-- Only trusted workspaces are supported.
-- `.env`, credentials, secret-named files, private keys, `.npmrc`, and `.pypirc` are excluded by default.
-- Each completion thread is ephemeral, read-only, has no network/tool access, and cannot request approval.
-- The process working directory is a separate extension storage folder; completion requests cannot edit project files.
-- Prompts, source context, and generated completions are not logged.
-- If the local CLI does not support app-server startup, an isolated `codex exec` fallback is used. You can also disable persistent mode for compatibility troubleshooting.
-
-Review `codexLunaInline.excludedFiles` if your project has additional sensitive files. Do not enable the extension for code that must not be sent to Codex.
-
-## Settings
-
-| Setting | Default | Purpose |
+| Setting | Default | What it controls |
 | --- | --- | --- |
-| `codexLunaInline.enabled` | `true` | Turn automatic completions on or off |
-| `codexLunaInline.codexPath` | `codex` | Executable name or absolute path |
-| `codexLunaInline.model` | `gpt-6-luna` | Select `gpt-6-luna` or `gpt-5.6-luna` |
-| `codexLunaInline.reasoningEffort` | `low` | Completion speed/depth |
-| `codexLunaInline.debounceMs` | `250` | Delay after typing |
-| `codexLunaInline.timeoutMs` | `20000` | Per-request timeout |
-| `codexLunaInline.maxPrefixChars` | `30000` | Local context before the cursor in oversized files |
-| `codexLunaInline.maxSuffixChars` | `15000` | Local context after the cursor in oversized files |
-| `codexLunaInline.maxWholeFileChars` | `80000` | Whole-file limit before using a smart window |
-| `codexLunaInline.usePersistentServer` | `true` | Reuse the warm local Codex process |
-| `codexLunaInline.maxSuggestionLines` | `12` | Maximum output lines |
-| `codexLunaInline.excludedFiles` | Secret-file globs | Files that must not be sent |
+| **codexLunaInline.enabled** | **true** | Turn automatic inline completions on or off. |
+| **codexLunaInline.codexPath** | **codex** | Codex CLI executable name or absolute path. |
+| **codexLunaInline.model** | **gpt-5.6-luna** | Choose **gpt-5.6-luna** or **gpt-6-luna**. |
+| **codexLunaInline.reasoningEffort** | **low** | Reasoning effort: minimal, low, medium, high, or xhigh. Low is a good starting point for inline suggestions. |
+| **codexLunaInline.debounceMs** | **250** | Wait after typing before asking for a suggestion. Range: 100–5000 ms. |
+| **codexLunaInline.timeoutMs** | **20000** | Maximum wait for a completion. Range: 5000–120000 ms. |
+| **codexLunaInline.maxPrefixChars** | **30000** | Maximum source characters before the cursor in large files. |
+| **codexLunaInline.maxSuffixChars** | **15000** | Maximum source characters after the cursor in large files. |
+| **codexLunaInline.maxWholeFileChars** | **80000** | Send the whole file up to this size; use a focused context window for larger files. |
+| **codexLunaInline.usePersistentServer** | **true** | Reuse the warm Codex process for faster completions. |
+| **codexLunaInline.maxSuggestionLines** | **12** | Maximum lines in one suggestion. Range: 1–50. |
+| **codexLunaInline.excludedFiles** | Secret-file globs | Patterns for files that must not be sent for completions. |
+
+New installations use GPT-5.6 Luna by default. Choose **GPT-6 Luna** in the model setting to switch models. GPT-6 Luna needs Codex CLI 0.155.0 or newer; update Codex CLI with **npm install -g @openai/codex** if needed, then restart VS Code.
+
+## Sign-in commands
+
+| Command | Purpose |
+| --- | --- |
+| **Codex Luna Inline: Choose / Sign in to ChatGPT Account** | Sign in with ChatGPT or open account actions. |
+| **Codex Luna Inline: Sign in with ChatGPT** | Start the browser-based ChatGPT login. |
+| **Codex Luna Inline: Switch ChatGPT Account** | Sign out of the saved Codex CLI account and sign in again. |
+| **Codex Luna Inline: Sign out** | Remove the saved Codex CLI login. |
+| **Codex Luna Inline: Check Login Status** | Check whether the Codex CLI login is ready. |
+| **Codex Luna Inline: Show Output Log** | View extension errors and completion timing. |
+
+## Privacy and file safety
+
+Completion context from your open source file is sent to Codex through the authenticated local CLI. The extension supports trusted workspaces only. Files matching the excluded-file patterns are skipped; add your own sensitive-file patterns to **codexLunaInline.excludedFiles** when needed.
+
+Each completion runs with read-only, ephemeral Codex settings and no tools or network access. API-key and access-token authentication are rejected. Your ChatGPT/Codex usage limits still apply. Do not enable the extension for source code that must not be sent to Codex.
 
 ## Troubleshooting
 
-**`Codex CLI` / executable not found / access denied**
+### Codex CLI not found
 
-Install the current CLI with `npm install -g @openai/codex`, restart VS Code, then check `where.exe codex`. You can also set the full executable path in `codexLunaInline.codexPath`.
+Install or update Codex CLI with **npm install -g @openai/codex**, restart VS Code, and check **where.exe codex** in PowerShell or **which codex** on macOS/Linux. If it is installed in a custom location, set **Codex Luna Inline: Codex Path** to the executable path.
 
-**Status says API auth is blocked**
+### Sign-in or API authentication error
 
-Run **Codex Luna Inline: Switch ChatGPT Account**. This removes the current Codex credential and opens the ChatGPT login.
+Run **Codex Luna Inline: Switch ChatGPT Account**, then choose **Sign in with ChatGPT**. The extension uses the saved ChatGPT login and does not accept API keys or access tokens.
 
-**No inline suggestion**
+### No suggestion appears
 
+- Make sure **editor.inlineSuggest.enabled** is on.
 - Run **Codex Luna Inline: Check Login Status**.
-- Make sure VS Code setting `editor.inlineSuggest.enabled` is enabled.
-- Check whether the file matches an excluded-file pattern.
-- Open **Codex Luna Inline: Show Output Log**.
-- Luna may validly return no suggestion when the context is ambiguous.
+- Check that the workspace is trusted and the current file is not excluded.
+- Open **Codex Luna Inline: Show Output Log** for the error message.
 
-**Completion is slow**
+### GPT-6 Luna is unavailable
 
-- Update the Codex CLI and keep `usePersistentServer` enabled.
-- Keep reasoning effort at `low`; higher effort may be slower.
-- Reduce `maxWholeFileChars` for very large files.
-- The 250 ms debounce is only the typing wait; network/model latency is separate.
+Update Codex CLI to version 0.155.0 or newer and restart VS Code. Your plan or workspace may also control which models are available. If GPT-6 Luna is not available to your account, select GPT-5.6 Luna in the model setting.
 
-## Development
+### Completions are slow
 
-```powershell
-npm install
+Keep reasoning effort at **low**, increase **codexLunaInline.debounceMs** to make requests less frequent, or reduce the context-size settings for large files. Network and model response time are separate from the typing delay.
+
+## Build and checks
+
+To work on the source code:
+
+~~~sh
+npm ci
+npm run check
 npm test
 npm run package
-```
+~~~
 
-The output is `codex-luna-inline-0.3.0.vsix` in the project root.
+The package command creates the installable VSIX in the repository folder.

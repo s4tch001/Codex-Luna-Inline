@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Rewrote the README with GitHub download, VSIX build and installation, first sign-in, usage, settings, and troubleshooting steps.
+- Made GPT-5.6 Luna the default while keeping GPT-6 Luna selectable in VS Code Settings.
+- Removed an unused manual latency benchmark and a stale ESLint extension recommendation.
+
 ## 0.3.0
 
 - Added a VS Code model dropdown for GPT-5.6 Luna and GPT-6 Luna, with GPT-6 Luna as the default for new installations.
