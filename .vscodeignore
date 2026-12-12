@@ -10,3 +10,4 @@ node_modules/**
 **/*.test.js
 **/*.test.d.ts
 **/*.test.d.ts.map
+.github/**

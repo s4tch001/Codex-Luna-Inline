@@ -5,7 +5,7 @@ Get inline code suggestions in VS Code using GPT-5.6 Luna or GPT-6 Luna through 
 ## Before you start
 
 - VS Code 1.125 or newer.
-- Git, Node.js, and npm if you are building from this GitHub repository.
+- Git, Node.js 22 or newer, and npm if you are building from this GitHub repository.
 - The Codex CLI and a ChatGPT account or workspace with Codex access.
 - Codex CLI 0.144.0 or newer for GPT-5.6 Luna. GPT-6 Luna requires 0.155.0 or newer. Model availability depends on your account, plan, workspace, and client version. See the [Codex model guide](https://learn.chatgpt.com/docs/models).
 
