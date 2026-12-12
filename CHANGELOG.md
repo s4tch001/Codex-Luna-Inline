@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Added a VS Code model dropdown for GPT-5.6 Luna and GPT-6 Luna, with GPT-6 Luna as the default for new installations.
+- Updated the extension metadata and README for both models and their minimum Codex CLI versions.
+- Shows the selected Luna model in the status bar tooltip while the extension is ready or generating a completion.
+
 ## 0.2.0
 
 - Added persistent Codex app-server completions with isolated `codex exec` fallback.

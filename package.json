@@ -1,8 +1,8 @@
 {
   "name": "codex-luna-inline",
   "displayName": "Codex Luna Inline",
-  "description": "Automatic inline code completions powered by GPT-5.6 Luna through your local, ChatGPT-authenticated Codex CLI.",
-  "version": "0.2.0",
+  "description": "Automatic inline code completions powered by GPT-5.6 Luna or GPT-6 Luna through your local, ChatGPT-authenticated Codex CLI.",
+  "version": "0.3.0",
   "publisher": "local-codex",
   "license": "MIT",
   "repository": {
@@ -21,7 +21,8 @@
     "chatgpt",
     "inline completion",
     "autocomplete",
-    "gpt-5.6-luna"
+    "gpt-5.6-luna",
+    "gpt-6-luna"
   ],
   "extensionKind": [
     "workspace"
@@ -97,9 +98,17 @@
         },
         "codexLunaInline.model": {
           "type": "string",
-          "default": "gpt-5.6-luna",
+          "enum": [
+            "gpt-5.6-luna",
+            "gpt-6-luna"
+          ],
+          "enumDescriptions": [
+            "GPT-5.6 Luna — compatible with Codex CLI 0.144.0 and later.",
+            "GPT-6 Luna — requires Codex CLI 0.155.0 or later."
+          ],
+          "default": "gpt-6-luna",
           "scope": "window",
-          "description": "Codex model slug used for completions."
+          "description": "Choose which Luna model Codex uses for inline completions."
         },
         "codexLunaInline.reasoningEffort": {
           "type": "string",

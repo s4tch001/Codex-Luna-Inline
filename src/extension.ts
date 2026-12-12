@@ -29,8 +29,11 @@ function registerCommand(
 
 function renderStatusBar(statusBar: vscode.StatusBarItem, state: UiState): void {
   let enabled = false;
+  let modelName = "GPT-6 Luna";
   try {
-    enabled = readConfiguration().enabled;
+    const configuration = readConfiguration();
+    enabled = configuration.enabled;
+    modelName = configuration.model === "gpt-5.6-luna" ? "GPT-5.6 Luna" : "GPT-6 Luna";
   } catch (error) {
     statusBar.text = "$(error) Codex config";
     statusBar.tooltip = error instanceof Error ? error.message : String(error);
@@ -43,12 +46,12 @@ function renderStatusBar(statusBar: vscode.StatusBarItem, state: UiState): void 
     statusBar.tooltip = "Automatic inline completions are disabled.";
   } else if (state.busy) {
     statusBar.text = "$(loading~spin) Codex Luna";
-    statusBar.tooltip = "Generating an inline completion with GPT-5.6 Luna…";
+    statusBar.tooltip = `Generating an inline completion with ${modelName}…`;
   } else {
     switch (state.auth.kind) {
       case "chatgpt":
         statusBar.text = "$(sparkle) Codex Luna";
-        statusBar.tooltip = `Ready — ${state.auth.detail}`;
+        statusBar.tooltip = `Ready — ${modelName} — ${state.auth.detail}`;
         break;
       case "api-key":
         statusBar.text = "$(warning) Codex API blocked";
